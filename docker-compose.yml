@@ -1,0 +1,15 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment: {POSTGRES_PASSWORD: "${DB_PASSWORD}", POSTGRES_DB: cloudrag}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD","pg_isready","-U","postgres","-d","cloudrag"], interval: 5s, retries: 10}
+  web:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgresql+psycopg://postgres:${DB_PASSWORD}@db:5432/cloudrag"
+    depends_on: {db: {condition: service_healthy}}
+    healthcheck: {test: ["CMD","python","-c","import urllib.request as u;u.urlopen('http://localhost:8080/ready')"], interval: 10s}
+volumes: {pgdata: {}}

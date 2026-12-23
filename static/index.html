@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudRAG AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#171a3a;--mut:#626886;--line:#dfe2ef;--pri:#3b3fd8;--side:#161848;--hi:#ffe45c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1026;--card:#191b3b;--ink:#eef0ff;--mut:#a3a8cc;--line:#2d3060;--pri:#7b80ff;--side:#0a0b1c;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Source Sans 3',system-ui,sans-serif}
+h1,h2,h3,.big{font-family:'Bricolage Grotesque',system-ui;margin:0 0 .6rem;line-height:1.15}h1{font-size:2rem}
+input,button{font:inherit;border-radius:10px;padding:.65rem .9rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer;font-weight:600}button.p{background:var(--pri);border-color:var(--pri);color:#fff}button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--hi)}
+mark{background:var(--hi);color:#171a3a;padding:0 .2em}
+#auth{min-height:100vh;display:grid;grid-template-columns:1.2fr 1fr}.hero{background:var(--side);color:#fff;padding:8vw 6vw;align-content:center;display:grid;gap:1rem}.hero h1{font-size:clamp(2rem,4.5vw,3.6rem)}
+.demo{background:#fff;color:#171a3a;border-radius:14px;padding:1.2rem;max-width:30rem}#af{align-self:center;justify-self:center;width:min(22rem,90%);display:grid;gap:.8rem;padding:2rem 0}
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}nav{background:var(--side);padding:1.2rem .8rem;display:flex;flex-direction:column;gap:.3rem;position:sticky;top:0;height:100vh}
+nav b{color:#fff;font:800 1.3rem 'Bricolage Grotesque';padding:0 .7rem 1rem}nav a,nav button{color:#c9ccf5;text-decoration:none;padding:.6rem .8rem;border-radius:10px;background:none;border:0;text-align:left}nav a.on{background:var(--pri);color:#fff}
+main{padding:2rem;max-width:1100px;width:100%;min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem;margin-bottom:1rem;overflow-x:auto}.grid .card{margin:0}.big{font-size:2.3rem}.mut{color:var(--mut)}
+.row{display:flex;gap:.8rem;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.tag{background:#d8f5e4;color:#0b5d33;border-radius:99px;padding:.1rem .7rem;font-size:.85rem}
+#drop{display:block;border:2px dashed var(--pri);text-align:center;padding:2.5rem 1rem;cursor:pointer}#drop.over{background:var(--hi);color:#171a3a}progress{width:100%;accent-color:var(--pri)}
+#msgs{height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:1rem}.m{max-width:80%;padding:.8rem 1.1rem;border-radius:16px;white-space:pre-wrap;background:var(--bg);align-self:flex-start;overflow-wrap:anywhere}.m.u{background:var(--pri);color:#fff;align-self:flex-end}
+.src{display:inline-block;margin:.5rem .4rem 0 0;font-size:.85rem}#ask{display:flex;gap:.6rem;margin-top:1rem}#q{flex:1;min-width:0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px}.bars div{flex:1;background:var(--pri);border-radius:6px 6px 0 0;min-height:3px}
+#toast{position:fixed;right:1rem;bottom:1rem;background:var(--ink);color:var(--bg);padding:.8rem 1.1rem;border-radius:10px;z-index:9}
+@media(max-width:760px){#auth,#app{grid-template-columns:1fr}nav{height:auto;flex-direction:row;overflow-x:auto;z-index:2;white-space:nowrap}nav b{display:none}main{padding:1rem}#app{align-content:start}}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}.file{margin:0;display:grid;gap:.6rem;overflow-wrap:anywhere}.file.sel{border:2px solid var(--pri)}
+.type{justify-self:start;font-weight:600;font-size:.85rem;padding:.3rem .7rem;border-radius:8px;background:#e5e6ff;color:#2b2fb0}.type.pdf{background:#ffe3e3;color:#9b1c1c}.type.docx{background:#dcebff;color:#14508f}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap}#find{width:100%;margin-bottom:1rem}
+.chatgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:1rem}.chatgrid .card{margin:0}#side{max-height:75vh;overflow-y:auto}#side label{display:block;padding:.35rem 0;overflow-wrap:anywhere}
+#msgs{height:60vh}#empty{margin:auto;text-align:center;display:grid;gap:.6rem;justify-items:center}#msgs:has(.m) #empty{display:none}.m{border:1px solid var(--line)}
+.who{display:block;font-weight:600;font-size:.85rem;opacity:.7}.copy{display:block;margin-top:.5rem;padding:.15rem .6rem;font-size:.85rem}
+.wait::after{content:' ●●●';animation:blink 1s infinite}@keyframes blink{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
+@media(max-width:900px){.chatgrid{grid-template-columns:1fr}#side{max-height:12rem}}
+</style></head><body>
+<div id="auth"><section class="hero"><h1>Ask your documents. See where the answer came from.</h1><p>Private, source-backed answers from your own PDF, Word and text files.</p>
+<div class="demo"><p class="mut">Example</p><b>How much annual leave do we get?</b><p>Employees get <mark>24 days of paid leave</mark> per year.</p><span class="tag">leave_policy.pdf, page 3</span></div></section>
+<form id="af"><h2>Welcome</h2><input id="email" type="email" placeholder="Email" aria-label="Email" required><input id="pw" type="password" minlength="8" placeholder="Password (8+ characters)" aria-label="Password" required><button class="p" value="login">Sign in</button><button value="register">Create account</button></form></div>
+<div id="app" hidden><nav><b>CloudRAG AI</b><a href="#dashboard">Dashboard</a><a href="#documents">Documents</a><a href="#chat">Chat</a><a href="#history">History</a><a href="#usage">Usage and cost</a><a href="#profile">Profile</a><button id="out">Sign out</button></nav>
+<main>
+<section id="dashboard"><h1>Dashboard</h1><div class="grid" id="stats"></div><div class="card"><h3>Recent documents</h3><div id="recent"></div></div><div class="card"><h3>Recent questions</h3><div id="recentq"></div></div></section>
+<section id="documents"><h1>Documents</h1><label id="drop" class="card"><h3>Drop a file here or click to browse</h3><span class="mut">PDF, DOCX, TXT or Markdown</span><input id="file" type="file" accept=".pdf,.docx,.txt,.md" hidden></label><div id="prog" class="card" hidden><span></span><progress max="100"></progress></div><input id="find" type="search" placeholder="Search files by name" aria-label="Search files"><div class="files" id="docs"></div></section>
+<section id="chat"><h1>Chat</h1><p class="mut" id="scope"></p><div class="chatgrid"><aside class="card" id="side"><button class="p" id="new">New conversation</button><h3>Search in</h3><div id="pick"></div></aside>
+<div class="card"><div id="msgs" aria-live="polite"><div id="empty"><h2>What would you like to know?</h2><p class="mut">Answers come from your uploaded files.</p><button class="hint">Summarise the main points</button><button class="hint">What are the key dates and deadlines?</button><button class="hint">What rules or policies are described?</button></div></div>
+<form id="ask"><input id="q" placeholder="Ask about your documents" aria-label="Question" maxlength="2000" required><button class="p">Send</button></form><button id="clear">Delete this conversation</button></div></div></section>
+<section id="history"><h1>Chat history</h1><div class="card" id="convs"></div></section>
+<section id="usage"><h1>Usage and cost</h1><div class="grid" id="ustats"></div><div class="card"><h3>Questions, last 14 days</h3><div class="bars" id="c1"></div></div><div class="card"><h3>Tokens, last 14 days</h3><div class="bars" id="c2"></div></div></section>
+<section id="profile"><h1>Profile</h1><div class="card" id="me"></div></section>
+</main></div><div id="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);let tok=sessionStorage.t,cid=null,hist=[],picked=new Set;
+function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,4000)}
+function signOut(){sessionStorage.clear();location.hash='';location.reload()}
+async function api(path,method='GET',body){const h={'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+const r=await fetch('/api/'+path,{method,headers:h,body:body&&JSON.stringify(body)});if(r.status==204)return;const d=await r.json().catch(()=>({}));
+if(!r.ok){if(r.status==401&&tok)signOut();throw Error(typeof d.detail=='string'?d.detail:'Check your input and try again')}return d}
+const safe=fn=>async(...a)=>{try{await fn(...a)}catch(e){toast(e.message)}};
+const fill=(id,items,empty)=>$(id).replaceChildren(...(items.length?items:[el('p','mut',empty)]));
+const stat=(label,v)=>el('div','card',el('div','mut',label),el('div','big',String(v)));
+function button(t,fn){const b=el('button','',t);b.onclick=safe(fn);return b}
+function bars(id,data,key){const max=Math.max(1,...data.map(d=>d[key]));$(id).replaceChildren(...data.map(d=>{const b=el('div');b.style.height=d[key]/max*100+'%';b.title=d.date+': '+d[key];b.setAttribute('aria-label',b.title);return b}))}
+async function refresh(){const [docs,u,daily,h,me]=await Promise.all(['documents','usage/summary','usage/daily','chat/history','auth/me'].map(p=>api(p)));hist=h;
+$('stats').replaceChildren(stat('Documents ready',docs.length),stat('Questions asked',u.requests),stat('Tokens used',u.input_tokens+u.output_tokens),stat('Estimated cost','$'+u.estimated_cost_usd));
+fill('recent',docs.slice(0,4).map(d=>el('div','row',el('span','',d.filename),el('span','tag','Ready'))),'Upload your first document to get started.');
+fill('recentq',h.slice(0,4).map(m=>el('div','row',el('span','',m.question))),'No questions yet.');
+picked=new Set([...picked].filter(i=>docs.some(d=>d.id==i)));scope();
+docList=docs;drawDocs();
+const groups={};h.forEach(m=>(groups[m.conversation_id]??=[]).unshift(m));
+fill('convs',Object.entries(groups).map(([id,ms])=>el('div','row',el('span','',ms[0].question),button('Open',()=>{cid=id;$('msgs').replaceChildren($('empty'));ms.forEach(m=>{say(m.question,1);say(m.answer)});location.hash='chat'}))),'Your conversations will appear here.');
+$('ustats').replaceChildren(stat('Requests',u.requests),stat('Input tokens',u.input_tokens),stat('Output tokens',u.output_tokens),stat('Estimated cost','$'+u.estimated_cost_usd));
+bars('c1',daily,'requests');bars('c2',daily,'tokens');
+$('me').replaceChildren(el('h3','',me.email),...Object.entries(me.limits).map(([k,v])=>el('div','row',el('span','',k),el('b','',String(v)))))}
+function scope(){$('scope').textContent=picked.size?`Searching ${picked.size} selected document(s).`:'Searching all your documents. Tick files on the Documents page to narrow it.'}
+function say(t,user,sources=[]){const m=el('div','m'+(user?' u':''),el('span','who',user?'You':'CloudRAG AI'),el('span','',t));
+if(sources.length)m.append(el('div','',...sources.map(s=>el('mark','src',s.filename+(s.page?', page '+s.page:'')))));
+if(!user){const c=button('Copy',async()=>{await navigator.clipboard.writeText(t);toast('Answer copied')});c.className='copy';m.append(c)}
+$('msgs').append(m);$('msgs').scrollTop=1e9;return m}
+let docList=[];
+function choose(id,on){on?picked.add(id):picked.delete(id);drawDocs()}
+function drawDocs(){scope();const term=$('find').value.toLowerCase();
+fill('docs',docList.filter(d=>d.filename.toLowerCase().includes(term)).map(d=>{const ext=d.filename.split('.').pop().toLowerCase(),on=picked.has(d.id);
+const del=button('Delete',async()=>{if(del.textContent=='Delete'){del.textContent='Confirm delete';return}await api('documents/'+d.id,'DELETE');await refresh()});
+return el('div','card file'+(on?' sel':''),el('span','type '+ext,ext.toUpperCase()),el('b','',d.filename),el('span','mut',(d.size/1024).toFixed(1)+' KB, added '+new Date(d.created_at+'Z').toLocaleDateString()),
+el('div','acts',button(on?'Selected for chat':'Use in chat',()=>choose(d.id,!on)),del))}),term?'No files match your search.':'No documents yet. Drop a file above.');
+fill('pick',docList.map(d=>{const c=el('input');c.type='checkbox';c.checked=picked.has(d.id);c.onchange=()=>choose(d.id,c.checked);return el('label','',c,' '+d.filename)}),'Upload a file on the Documents page.')}
+function route(){const page=$(location.hash.slice(1))?.tagName=='SECTION'?location.hash.slice(1):'dashboard';document.querySelectorAll('section:not(.hero)').forEach(s=>s.hidden=s.id!=page);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+page))}
+async function start(){$('auth').hidden=true;$('app').hidden=false;route();await refresh()}
+function upload(f){if(!f||!$('prog').hidden)return;const x=new XMLHttpRequest,box=$('prog'),label=box.firstChild,bar=box.lastChild,data=new FormData;data.append('file',f);box.hidden=false;label.textContent='Uploading '+f.name;
+x.open('POST','/api/documents/upload');x.setRequestHeader('Authorization','Bearer '+tok);x.upload.onprogress=e=>{bar.value=e.loaded/e.total*100;if(e.loaded==e.total){label.textContent='Reading and indexing '+f.name;bar.removeAttribute('value')}};
+x.onloadend=safe(async()=>{box.hidden=true;$('file').value='';if(x.status!=201){let d;try{d=JSON.parse(x.response).detail}catch{}throw Error(d||'Upload failed')}toast(f.name+' is ready');await refresh()});x.send(data)}
+$('file').onchange=()=>upload($('file').files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');upload(e.dataTransfer.files[0])};
+$('af').onsubmit=e=>{e.preventDefault();safe(async()=>{tok=(await api('auth/'+e.submitter.value,'POST',{email:$('email').value,password:$('pw').value})).access_token;sessionStorage.t=tok;await start()})()};
+$('ask').onsubmit=async e=>{e.preventDefault();const b=e.submitter,q=$('q').value,at=cid;b.disabled=true;say(q,1);const wait=el('div','m wait','Searching your documents');$('msgs').append(wait);$('msgs').scrollTop=1e9;
+try{const r=await api('chat/ask','POST',{question:q,conversation_id:at,document_ids:[...picked]});cid=r.conversation_id;$('q').value='';wait.remove();say(r.answer,0,r.sources);await refresh()}catch(x){wait.classList.remove('wait');wait.textContent=x.message}b.disabled=false};
+$('new').onclick=()=>{cid=null;$('msgs').replaceChildren($('empty'))};$('find').oninput=drawDocs;
+document.querySelectorAll('.hint').forEach(h=>h.onclick=()=>{$('q').value=h.textContent;$('ask').requestSubmit()});
+$('clear').onclick=safe(async()=>{if(cid)await api('chat/'+cid,'DELETE');$('new').onclick();await refresh()});
+$('out').onclick=signOut;onhashchange=route;if(tok)safe(start)();
+</script></body></html>
